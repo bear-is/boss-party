@@ -40,12 +40,17 @@ internal class PartyClient : ClientAddon {
         api.ClientManager.DisconnectEvent += _fights.Clear;
         On.BossChallengeUI.LoadBoss_int_bool += OnLoadBoss;
         On.BossDoorChallengeUI.Begin += OnBeginPantheon;
-        if (System.Environment.GetEnvironmentVariable("PARTY_LOUD") == null && !global::Hkmp.Logging.BossParty.QuietLogger.Install()) Logger.Warn("The log could not be made quiet");
-        Menu.Install();
-        Rescue.Install(api);
-        Downed.Install(api);
-        Fight.Install();
-        Summary.Install(api);
+        Try("log", () => { if (System.Environment.GetEnvironmentVariable("PARTY_LOUD") == null && !global::Hkmp.Logging.BossParty.QuietLogger.Install()) Logger.Warn("The log could not be made quiet"); });
+        Try("menu", Menu.Install);
+        Try("rescue", () => Rescue.Install(api));
+        Try("going down", () => Downed.Install(api));
+        Try("fights", Fight.Install);
+        Try("result", () => Summary.Install(api));
+
+        // A part that does not work with another version of HKMP must not stop the others
+        static void Try(string part, System.Action install) {
+            try { install(); } catch (System.Exception e) { BossParty.Instance.LogError($"No {part}: {e}"); }
+        }
     }
 
     private static string Key(BossStatue statue, bool dream) => dream ? statue.dreamStatueStatePD : statue.statueStatePD;

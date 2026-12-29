@@ -16,9 +16,11 @@ internal static class Rescue {
     private static float _inWall;
 
     public static void Install(IClientApi api) {
-        api.CommandManager.RegisterCommand(new Command("/bench", ToBench));
-        api.CommandManager.RegisterCommand(new Command("/unstuck", Unstuck));
-        api.CommandManager.RegisterCommand(new Command("/stay", PartyClient.Stay));
+        // Newer versions of Easy HKMP have some of these themselves
+        foreach (var command in new[] { new Command("/bench", ToBench), new Command("/unstuck", Unstuck), new Command("/stay", PartyClient.Stay) }) {
+            try { api.CommandManager.RegisterCommand(command); }
+            catch (Exception) { BossParty.Instance.Log($"{command.Trigger} is there already"); }
+        }
         ModHooksUpdate.Add(CheckWall);
     }
 

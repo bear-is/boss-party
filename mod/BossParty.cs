@@ -11,7 +11,7 @@ namespace BossParty;
 /// this, so that everybody gets fixes without installing anything again.
 /// </summary>
 public static class BossParty {
-    public const string ModVersion = "1.2.0";
+    public const string ModVersion = "1.2.1";
     internal static readonly SimpleLogger Instance = new("BossParty");
 
     /// <summary>Called by the loader.</summary>

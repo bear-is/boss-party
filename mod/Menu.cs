@@ -20,10 +20,18 @@ internal static class Menu {
     private static MenuScreen _screen;
     private static bool _isOnline, _isStyled, _failed;
 
-    public static void Install() => ModHooksUpdate.Add(() => {
-        if (_failed) return;
-        try { Update(); } catch (Exception e) { _failed = true; BossParty.Instance.LogError($"The menus stay as they were: {e}"); }
-    });
+    private static MonoMod.RuntimeDetour.Hook _noSecondButton;
+
+    public static void Install() {
+        ModHooksUpdate.Add(() => {
+            if (_failed) return;
+            try { Update(); } catch (Exception e) { _failed = true; BossParty.Instance.LogError($"The menus stay as they were: {e}"); }
+        });
+        // Since easy25, HKMP adds "I'm Stuck", which does the same as "Back to Bench" and takes over the way through the menu
+        var update = typeof(global::Hkmp.Api.Client.IClientApi).Assembly.GetType("Hkmp.Ui.StuckButton")?.GetMethod("Update", Any, null, [typeof(UIManager)], null);
+        if (update == null) return;
+        _noSecondButton = new MonoMod.RuntimeDetour.Hook(update, new Action<Action<object, UIManager>, object, UIManager>((orig, self, ui) => { if (_failed) orig(self, ui); }));
+    }
 
     private static void Update() {
         var ui = UIManager.instance;
