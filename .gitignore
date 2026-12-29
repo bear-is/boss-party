@@ -1,0 +1,4 @@
+**/bin/
+**/obj/
+dist/core.bin
+dist/manifest.txt

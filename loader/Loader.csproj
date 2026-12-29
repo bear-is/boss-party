@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>BossParty</AssemblyName><RootNamespace>BossPartyLoader</RootNamespace></PropertyGroup>
+<ItemGroup><Reference Include="$(M)/UnityEngine.UnityWebRequestModule.dll" Private="false" /><EmbeddedResource Include="../dist/core.bin" LogicalName="core.bin" /><EmbeddedResource Include="../dist/manifest.txt" LogicalName="manifest.txt" /><EmbeddedResource Include="../dist/public.xml" LogicalName="public.xml" /></ItemGroup></Project>

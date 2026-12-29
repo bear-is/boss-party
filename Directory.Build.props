@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework><LangVersion>latest</LangVersion><DebugType>none</DebugType><Version>1.0.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <M>$(HK_MANAGED)</M>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(M)/Assembly-CSharp.dll;$(M)/MMHOOK_Assembly-CSharp.dll;$(M)/PlayMaker.dll;$(M)/UnityEngine.dll;$(M)/UnityEngine.CoreModule.dll;$(M)/UnityEngine.Physics2DModule.dll;$(M)/UnityEngine.UI.dll;$(M)/UnityEngine.ScreenCaptureModule.dll;$(M)/UnityEngine.AudioModule.dll;$(M)/UnityEngine.AnimationModule.dll;$(M)/netstandard.dll;$(M)/TeamCherry.TK2D.dll;$(M)/Mods/HKMP/HKMP.dll" Private="false" />
+  </ItemGroup>
+</Project>
