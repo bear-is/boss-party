@@ -59,6 +59,7 @@ internal static class Downed {
         var body = hero.GetComponent<Rigidbody2D>();
         var picture = hero.GetComponent<MeshRenderer>();
         PartyClient.Send(NoteKind.Down, "1");
+        Summary.WentDown();
         PartyClient.Tell(IsTrial ? "You are down. You come back with the next wave" : "You are down. You come back soon");
         BossParty.Instance.Log($"Down in {scene}, wave '{wave}'");
 

@@ -35,7 +35,7 @@ internal class PartyClient : ClientAddon {
         _sender = api.NetClient.GetNetworkSender<ToServer>(this);
         var receiver = api.NetClient.GetNetworkReceiver<ToClient>(this, id => id == ToClient.Note ? new Note() : new StatueFight());
         receiver.RegisterPacketHandler<StatueFight>(ToClient.StatueFight, OnFight);
-        receiver.RegisterPacketHandler<Note>(ToClient.Note, Downed.OnNote);
+        receiver.RegisterPacketHandler<Note>(ToClient.Note, note => { if (note.Kind == NoteKind.Score) Summary.OnScore(NameOf(note.PlayerId), note.Text); else Downed.OnNote(note); });
         api.ClientManager.ConnectEvent += _fights.Clear;
         api.ClientManager.DisconnectEvent += _fights.Clear;
         On.BossChallengeUI.LoadBoss_int_bool += OnLoadBoss;
@@ -45,9 +45,21 @@ internal class PartyClient : ClientAddon {
         Rescue.Install(api);
         Downed.Install(api);
         Fight.Install();
+        Summary.Install(api);
     }
 
     private static string Key(BossStatue statue, bool dream) => dream ? statue.dreamStatueStatePD : statue.statueStatePD;
+
+    private static string BossName(BossStatue statue, bool dream) {
+        var details = dream ? statue.dreamBossDetails : statue.bossDetails;
+        return Words(details.nameKey, details.nameSheet);
+    }
+
+    private static string DoorName(BossSequenceDoor door) =>
+        $"{Words(door.titleSuperKey, door.titleSuperSheet)} {Words(door.titleMainKey, door.titleMainSheet)}".Trim();
+
+    private static string Words(string key, string sheet) =>
+        string.IsNullOrEmpty(key) ? "" : TeamCherry.Localization.Language.Get(key, sheet).Replace("<br>", " ").Replace("\n", " ").Trim();
 
     private static string SceneOf(BossStatue statue, bool dream, int level) {
         var scene = dream ? statue.dreamBossScene : statue.bossScene;
@@ -68,6 +80,7 @@ internal class PartyClient : ClientAddon {
             Say($"Joining {NameOf(fight.PlayerId)}'s fight");
         }
 
+        Summary.Choose(BossName(statue, dream));
         orig(self, level, anim);
 
         if (!joined) {
@@ -122,6 +135,7 @@ internal class PartyClient : ClientAddon {
         var data = PlayerData.instance;
         foreach (var open in Object.FindObjectsOfType<BossChallengeUI>()) open.Hide(false);
 
+        Summary.Choose(BossName(statue, fight.Dream));
         StaticVariableList.SetValue("bossSceneToLoad", fight.Scene);
         BossStatueLoadManager.RecordBossScene(fight.Dream ? statue.dreamBossScene : statue.bossScene);
         data.SetString("bossReturnEntryGate", statue.dreamReturnGate.name);
@@ -149,6 +163,7 @@ internal class PartyClient : ClientAddon {
     private void OnBeginPantheon(On.BossDoorChallengeUI.orig_Begin orig, BossDoorChallengeUI self) {
         orig(self);
         var door = ReflectionHelper.GetField<BossDoorChallengeUI, BossSequenceDoor>(self, "door");
+        if (door) Summary.Choose(DoorName(door));
         // Somebody who catches up with others starts in a later room
         if (!IsConnected || !door || BossSequenceController.BossIndex > 0) return;
         var bindings = 0;
@@ -168,6 +183,7 @@ internal class PartyClient : ClientAddon {
     private void EnterPantheon(StatueFight fight) {
         var door = Object.FindObjectsOfType<BossSequenceDoor>().FirstOrDefault(d => d.playerDataString == fight.Statue);
         if (!door || !door.bossSequence) { Logger.Warn($"No pantheon {fight.Statue}"); return; }
+        Summary.Choose(DoorName(door));
         var data = PlayerData.instance;
         data.SetString("bossReturnEntryGate", door.dreamReturnGate.name);
         data.SetString("dreamReturnScene", fight.From);

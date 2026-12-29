@@ -155,7 +155,7 @@ internal static class Menu {
         }
     }
 
-    private static Sprite Glow() {
+    public static Sprite Glow() {
         const int size = 128;
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         var pixels = new Color[size * size];

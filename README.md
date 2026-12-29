@@ -6,6 +6,7 @@ An add-on for **Easy HKMP** (Hollow Knight multiplayer) that keeps everybody tog
 - **Going down instead of dying:** you watch, then come back with the next Colosseum wave or after 20 seconds in a boss fight. If everybody is down, the fight starts over.
 - **Fewer broken fights:** bosses keep their health and Colosseum waves keep coming when the player whose game runs the room leaves.
 - **Hits on one player no longer freeze the game for the others.**
+- **Result after a won fight:** damage, hits taken and downs of everybody.
 - **In the pause menu:** Skins, Back to Bench (without disconnecting) and Unstuck. You are also brought out of walls automatically.
 - Chat commands: `/bench`, `/unstuck`, `/stay` (do not go along with a fight).
 
