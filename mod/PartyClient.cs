@@ -40,6 +40,8 @@ internal class PartyClient : ClientAddon {
         api.ClientManager.DisconnectEvent += _fights.Clear;
         On.BossChallengeUI.LoadBoss_int_bool += OnLoadBoss;
         On.BossDoorChallengeUI.Begin += OnBeginPantheon;
+        if (System.Environment.GetEnvironmentVariable("PARTY_LOUD") == null && !global::Hkmp.Logging.BossParty.QuietLogger.Install()) Logger.Warn("The log could not be made quiet");
+        Menu.Install();
         Rescue.Install(api);
         Downed.Install(api);
         Fight.Install();

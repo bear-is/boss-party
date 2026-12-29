@@ -6,14 +6,20 @@ An add-on for **Easy HKMP** (Hollow Knight multiplayer) that keeps everybody tog
 - **Going down instead of dying:** you watch, then come back with the next Colosseum wave or after 20 seconds in a boss fight. If everybody is down, the fight starts over.
 - **Fewer broken fights:** bosses keep their health and Colosseum waves keep coming when the player whose game runs the room leaves.
 - **Hits on one player no longer freeze the game for the others.**
-- Chat commands: `/bench` (last bench, without disconnecting), `/unstuck`, `/stay` (do not go along with a fight).
+- **In the pause menu:** Skins, Back to Bench (without disconnecting) and Unstuck. You are also brought out of walls automatically.
+- Chat commands: `/bench`, `/unstuck`, `/stay` (do not go along with a fight).
 
 ## Install
 Everybody in the game needs it.
 
-1. Install the Modding API and Easy HKMP first.
-2. Download `BossParty.zip` from [the latest release](https://github.com/bear-is/boss-party/releases/latest).
-3. Put the `BossParty` folder into the `Mods` folder, next to `HKMP`.
+Install Easy HKMP first and close the game. Then:
+
+- **Windows:** download [Install-BossParty.bat](https://github.com/bear-is/boss-party/releases/latest/download/Install-BossParty.bat) and double-click it. Windows may warn about it because it is not a signed program: choose *More info*, then *Run anyway*.
+- **Linux and Mac:** paste this into a terminal:
+  ```
+  curl -fsSL https://github.com/bear-is/boss-party/releases/latest/download/install.sh | bash
+  ```
+- **By hand:** download `BossParty.zip` from [the latest release](https://github.com/bear-is/boss-party/releases/latest) and put the `BossParty` folder into the `Mods` folder, next to `HKMP`.
 
 ## Updates
 Each time the game starts, the mod downloads the newest version from this page and runs it. It only runs versions signed with the author's key. Without internet it uses the last one. To stop this, remove the mod.

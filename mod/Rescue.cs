@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using GlobalEnums;
 using Hkmp.Api.Client;
 using Hkmp.Api.Command.Client;
@@ -111,10 +112,42 @@ internal static class Rescue {
     private static bool IsInside(HeroController hero) {
         var body = hero.GetComponent<BoxCollider2D>();
         if (!body || !body.enabled) return false;
-        // The middle of the knight never touches ground normally, only when it is really inside of it
-        var hit = Physics2D.OverlapPoint(body.bounds.center, 1 << (int) PhysLayers.TERRAIN);
-        return hit && !hit.isTrigger && !hit.usedByEffector;
+        // Below or beside the level there is nothing to stand on
+        var game = GameManager.instance;
+        Vector2 middle = body.bounds.center;
+        if (game.sceneWidth > 0 && (middle.x < -3f || middle.x > game.sceneWidth + 3f || middle.y < -3f || middle.y > game.sceneHeight + 3f)) return true;
+        return IsInGround(middle);
     }
+
+    /// <summary>
+    /// The ground of a room is made of closed outlines without an inside, so physics does not notice a knight in there.
+    /// A line from inside of an outline crosses it an odd number of times.
+    /// </summary>
+    public static bool IsInGround(Vector2 point) {
+        var scene = GameManager.instance.sceneName;
+        if (_groundScene != scene) {
+            _groundScene = scene;
+            _ground = UnityEngine.Object.FindObjectsOfType<EdgeCollider2D>().Where(c => c.name.StartsWith("Chunk") && c.gameObject.layer == (int) PhysLayers.TERRAIN).ToArray();
+        }
+        var inside = false;
+        // A tiny shift keeps the line away from corners, which are at whole numbers
+        point += new Vector2(0.0137f, 0.0071f);
+        foreach (var outline in _ground) {
+            if (!outline || !outline.isActiveAndEnabled) continue;
+            var bounds = outline.bounds;
+            if (point.x < bounds.min.x || point.x > bounds.max.x || point.y > bounds.max.y) continue;
+            var points = outline.points;
+            var shift = (Vector2) outline.transform.position + outline.offset;
+            for (var n = 1; n < points.Length; n++) {
+                Vector2 a = points[n - 1] + shift, b = points[n] + shift;
+                if (a.x > point.x != b.x > point.x && a.y + (point.x - a.x) * (b.y - a.y) / (b.x - a.x) > point.y) inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    private static string _groundScene;
+    private static EdgeCollider2D[] _ground = [];
 
     private sealed class Command(string trigger, Action action) : IClientCommand {
         public string Trigger { get; } = trigger;
