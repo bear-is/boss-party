@@ -4,7 +4,7 @@ namespace BossParty;
 
 internal enum ToServer { StatueFight, Note }
 internal enum ToClient { StatueFight, Note }
-internal enum NoteKind : byte { Down, Wave, Score }
+internal enum NoteKind : byte { Down, Wave, Score, Credit }
 
 /// <summary>A boss fight that a player started at a statue in the Hall of Gods.</summary>
 internal class StatueFight : IPacketData {

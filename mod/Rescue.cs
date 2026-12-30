@@ -16,12 +16,16 @@ internal static class Rescue {
     private static float _inWall;
 
     public static void Install(IClientApi api) {
-        // Newer versions of Easy HKMP have some of these themselves
-        foreach (var command in new[] { new Command("/bench", ToBench), new Command("/unstuck", Unstuck), new Command("/stay", PartyClient.Stay) }) {
-            try { api.CommandManager.RegisterCommand(command); }
-            catch (Exception) { BossParty.Instance.Log($"{command.Trigger} is there already"); }
-        }
+        Register(api, "/bench", ToBench);
+        Register(api, "/unstuck", Unstuck);
+        Register(api, "/stay", PartyClient.Stay);
         ModHooksUpdate.Add(CheckWall);
+    }
+
+    /// <summary>Newer versions of Easy HKMP have some commands themselves.</summary>
+    public static void Register(IClientApi api, string trigger, Action action) {
+        try { api.CommandManager.RegisterCommand(new Command(trigger, action)); }
+        catch (Exception) { BossParty.Instance.Log($"{trigger} is there already"); }
     }
 
     private static bool CanStart(out GameManager game, out HeroController hero) {

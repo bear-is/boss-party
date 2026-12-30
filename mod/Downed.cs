@@ -9,9 +9,10 @@ using UnityEngine;
 namespace BossParty;
 
 /// <summary>
-/// A player who loses all health in a fight that others are still in does not leave the room. They watch until the next
-/// wave (Colosseum), for a short time (bosses) or until the fight is won, and then continue. Leaving the room in the middle
-/// of a fight and coming back is what broke most fights. If everybody is down, everybody dies and the room starts over.
+/// There is no way back into a trial of the Colosseum or a pantheon, so a player who loses all health there while others
+/// still fight does not leave. They watch until the next wave (Colosseum), for a short time (pantheon) or until the fight is
+/// won, and then continue. If everybody is down, everybody dies and it starts over.
+/// Everywhere else a death is a normal death, with a shade and the bench, and the player can walk back into the fight.
 /// </summary>
 internal static class Downed {
     private const float BossTime = 20f;
@@ -49,7 +50,7 @@ internal static class Downed {
     private static IEnumerable<IClientPlayer> Standing => _api.ClientManager.Players.Where(p => p.IsInLocalScene && !Others.Contains(p.Id));
 
     private static bool ShouldGoDown() =>
-        PartyClient.IsConnected && !IsDown && PlayerData.instance.permadeathMode == 0 && Standing.Any() && Fight.IsOn;
+        PartyClient.IsConnected && !IsDown && PlayerData.instance.permadeathMode == 0 && (IsTrial || BossSequenceController.IsInSequence) && Standing.Any() && Fight.IsOn;
 
     private static IEnumerator GoDown(On.HeroController.orig_Die orig, HeroController hero) {
         IsDown = true;
@@ -72,8 +73,9 @@ internal static class Downed {
         hero.gameObject.layer = 2;
         PlayerData.instance.isInvincible = true;
         var won = false;
-        // Where the knight stood last, which is always a safe place to come back to
+        // Where the player went down. If nobody is left they die here and not where the last friend was
         var safe = hero.transform.position;
+        var speed = Vector2.zero;
 
         for (var time = 0f;; time += Time.unscaledDeltaTime) {
             yield return null;
@@ -83,10 +85,14 @@ internal static class Downed {
             var friend = Standing.FirstOrDefault(p => p.PlayerObject);
             if (friend != null) {
                 // The camera follows the knight, and enemies look for the nearest player
-                var at = friend.PlayerObject.transform.position;
-                hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
+                // The place of a friend comes in steps over the network, so go there smoothly
+                Vector2 at = friend.PlayerObject.transform.position, from = hero.transform.position;
+                var next = (at - from).magnitude > 40f ? at : Vector2.SmoothDamp(from, at, ref speed, 0.35f, 60f, Time.unscaledDeltaTime);
+                hero.transform.position = new Vector3(next.x, next.y, hero.transform.position.z);
             } else if (!Standing.Any()) {
                 BossParty.Instance.Log("Everybody is down");
+                hero.transform.position = safe;
+                body.position = safe;
                 Restore(hero, body, picture);
                 PartyClient.Send(NoteKind.Down, "0");
                 IsDown = false;
@@ -101,7 +107,12 @@ internal static class Downed {
             if (won || (IsTrial ? _wave != wave : time > BossTime)) break;
         }
 
-        if (hero && GameManager.instance.sceneName == scene) Land(hero, body, safe);
+        if (hero && GameManager.instance.sceneName == scene) {
+            // Right next to somebody who is standing, and never where the last one fell
+            if (Standing.FirstOrDefault(p => p.PlayerObject) is { } near) hero.transform.position = near.PlayerObject.transform.position;
+            else hero.transform.position = safe;
+            Land(hero, body, safe);
+        }
         Restore(hero, body, picture);
         IsDown = false;
         PartyClient.Send(NoteKind.Down, "0");

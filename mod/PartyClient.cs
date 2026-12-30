@@ -35,7 +35,7 @@ internal class PartyClient : ClientAddon {
         _sender = api.NetClient.GetNetworkSender<ToServer>(this);
         var receiver = api.NetClient.GetNetworkReceiver<ToClient>(this, id => id == ToClient.Note ? new Note() : new StatueFight());
         receiver.RegisterPacketHandler<StatueFight>(ToClient.StatueFight, OnFight);
-        receiver.RegisterPacketHandler<Note>(ToClient.Note, note => { if (note.Kind == NoteKind.Score) Summary.OnScore(NameOf(note.PlayerId), note.Text); else Downed.OnNote(note); });
+        receiver.RegisterPacketHandler<Note>(ToClient.Note, note => { if (note.Kind == NoteKind.Score) Summary.OnScore(NameOf(note.PlayerId), note.Text); else if (note.Kind == NoteKind.Credit) Trials.OnCredit(NameOf(note.PlayerId), note.Text); else Downed.OnNote(note); });
         api.ClientManager.ConnectEvent += _fights.Clear;
         api.ClientManager.DisconnectEvent += _fights.Clear;
         On.BossChallengeUI.LoadBoss_int_bool += OnLoadBoss;
@@ -45,6 +45,8 @@ internal class PartyClient : ClientAddon {
         Try("rescue", () => Rescue.Install(api));
         Try("going down", () => Downed.Install(api));
         Try("fights", Fight.Install);
+        Try("white screen", WhiteScreen.Install);
+        Try("trials", () => Trials.Install(api));
         Try("result", () => Summary.Install(api));
 
         // A part that does not work with another version of HKMP must not stop the others

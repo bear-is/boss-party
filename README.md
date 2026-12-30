@@ -3,7 +3,9 @@
 An add-on for **Easy HKMP** (Hollow Knight multiplayer) that keeps everybody together in boss fights, the Colosseum of Fools and Godhome. For Hollow Knight 1.5.12620. This is a test version.
 
 - **Hall of Gods and pantheons:** one player starts, everybody in the room comes along.
-- **Going down instead of dying:** you watch, then come back with the next Colosseum wave or after 20 seconds in a boss fight. If everybody is down, the fight starts over.
+- **Come back to a fight:** outside of trials and pantheons a death is a normal death, and you can walk back into the same fight.
+- **Colosseum and pantheons:** you go down instead, watch, and come back with the next wave or after 20 seconds. If everybody is down, it starts over.
+- **Everybody in the arena wins a Colosseum trial,** and nobody walks out by accident while it runs. `/credit` gives your won trials to the others in the room.
 - **Fewer broken fights:** bosses keep their health and Colosseum waves keep coming when the player whose game runs the room leaves.
 - **Hits on one player no longer freeze the game for the others.**
 - **Result after a won fight:** damage, hits taken and downs of everybody.

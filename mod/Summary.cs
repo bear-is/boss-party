@@ -16,9 +16,6 @@ namespace BossParty;
 /// </summary>
 internal static class Summary {
     private static readonly string[] Helpers = ["Grimmball", "Weaverling", "Knight Hatchling", "Orbit Shield"];
-    private static readonly Dictionary<string, string> Trials = new() {
-        ["Room_Colosseum_Bronze"] = "Trial of the Warrior", ["Room_Colosseum_Silver"] = "Trial of the Conqueror", ["Room_Colosseum_Gold"] = "Trial of the Fool"
-    };
     /// <summary>How long no boss may be there until a fight outside of Godhome is won. Some hide between their phases.</summary>
     private const float QuietTime = 6f;
     private const float CollectTime = 2f;
@@ -130,7 +127,7 @@ internal static class Summary {
             return;
         }
         if (BossSceneController.Instance) { if (isNew) Start(_scene); return; }
-        if (Trials.ContainsKey(_scene)) {
+        if (Trials.Names.ContainsKey(_scene)) {
             if (isNew) Start(_scene);
             // Only the player who runs the room sees this, the others follow
             if (!_sent && _start >= 0f && Hkmp.IsRoomHost && Fight.Trial is { } trial && trial.ActiveStateName is "Final Reset" or "End Pause" or "End") Finish();
@@ -151,7 +148,8 @@ internal static class Summary {
     private static void Finish() {
         if (!PartyClient.IsConnected || _key == null || _sent) return;
         _sent = true;
-        var title = Trials.TryGetValue(_key, out var trial) ? trial : BossSceneController.Instance ? _chosen : "";
+        Trials.OnWon(_key);
+        var title = Trials.Names.TryGetValue(_key, out var trial) ? trial : BossSceneController.Instance ? _chosen : "";
         var seconds = _start < 0f ? 0 : Mathf.RoundToInt(Time.realtimeSinceStartup - _start);
         var name = _api.ClientManager.Username;
         PartyClient.Send(NoteKind.Score, string.Join("\n", _key, title, seconds.ToString(CultureInfo.InvariantCulture),
